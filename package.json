@@ -1,0 +1,1 @@
+{"name":"fellow-immigrants","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.js","dev":"wrangler dev --test-scheduled","check":"wrangler deploy --dry-run","deploy":"wrangler deploy","probe":"node scripts/probe.mjs"},"dependencies":{"fast-xml-parser":"5.12.1"},"devDependencies":{"wrangler":"4.173.1"}}
