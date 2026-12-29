@@ -33,21 +33,21 @@ citizenship: g([
 'Depende de tu oficina local; a menudo muchos meses.'],
 ['USCIS: N-400', 'https://www.uscis.gov/n-400'], ['New N-400 announcement', 'https://content.govdelivery.com/accounts/USDHSCIS/bulletins/436ccc5'], ['Fee proposal', 'https://www.federalregister.gov/documents/2026/06/23/2026-12542/naturalization-application-fee-adjustments']),
 greencard: g([
-'A May 2026 USCIS memo calls getting a green card inside the U.S. “extraordinary”, so officers may deny more. The law did not change.|Do not leave the U.S. because of this without legal advice.|Immigrant visa interviews abroad were paused worldwide in Aug 2026. Check your embassy.',
+'A May 2026 USCIS memo calls getting a green card inside the U.S. “extraordinary”, so officers may deny more. The law did not change.|Do not leave the U.S. because of this without legal advice.|Immigrant visa interviews were paused worldwide in Aug 2026; only some posts have clearly resumed. Check your embassy.',
 'Find your category (family, job, asylum, other).|Wait for an available visa unless you are an immediate relative.|File I-485 in the U.S., or go through a consulate.|Medical exam (I-693).|Biometrics and interview.',
 'I-485: $1,440 (adult, paper)|Work permit with it: $260|Travel document: $630',
 'From months to many years, by category and country.'], [
-'Un memo de USCIS de mayo 2026 llama “extraordinario” obtener la residencia dentro de EE. UU.; pueden negar más. La ley no cambió.|No salgas de EE. UU. por esto sin asesoría legal.|Las entrevistas de visa de inmigrante se pausaron en todo el mundo en ago 2026. Revisa tu embajada.',
+'Un memo de USCIS de mayo 2026 llama “extraordinario” obtener la residencia dentro de EE. UU.; pueden negar más. La ley no cambió.|No salgas de EE. UU. por esto sin asesoría legal.|Las entrevistas de visa de inmigrante se pausaron en ago 2026; solo algunas sedes las han reanudado claramente. Revisa tu embajada.',
 'Identifica tu categoría (familia, empleo, asilo, otra).|Espera visa disponible, salvo que seas familiar inmediato.|Presenta el I-485 en EE. UU. o usa el consulado.|Examen médico (I-693).|Huellas y entrevista.',
 'I-485: $1,440 (adulto, papel)|Permiso de trabajo junto: $260|Documento de viaje: $630',
 'De meses a muchos años, según categoría y país.'],
 ['USCIS: I-485', 'https://www.uscis.gov/i-485'], ['ILRC: the memo explained', 'https://ilrc.org/community-resources/faq-uscis-memo-adjustment-status']),
 family: g([
-'Immigrant visa interviews abroad were paused worldwide in Aug 2026. Check your embassy.|Travel restrictions cover nationals of 39 countries.|An approved I-130 does not by itself give status or permission to work.',
+'Immigrant visa interviews were paused worldwide in Aug 2026; only some posts have clearly resumed. Check your embassy.|Travel restrictions cover nationals of 39 countries.|An approved I-130 does not by itself give status or permission to work.',
 'A U.S. citizen or green card holder files Form I-130.|A citizen’s spouse, children under 21 and parents (if the citizen is 21+) have no visa line.|Others wait for their date in the Visa Bulletin.|Then I-485 or consular processing.',
 'I-130: $625 online, $675 paper',
 'Some categories wait many years.'], [
-'Las entrevistas de visa de inmigrante se pausaron en todo el mundo en ago 2026. Revisa tu embajada.|Hay restricciones de viaje para nacionales de 39 países.|Un I-130 aprobado no da por sí solo estatus ni permiso de trabajo.',
+'Las entrevistas de visa de inmigrante se pausaron en ago 2026; solo algunas sedes las han reanudado claramente. Revisa tu embajada.|Hay restricciones de viaje para nacionales de 39 países.|Un I-130 aprobado no da por sí solo estatus ni permiso de trabajo.',
 'Un ciudadano o residente presenta el I-130.|Cónyuge, hijos menores de 21 y padres (si el ciudadano tiene 21+) no hacen fila.|Los demás esperan su fecha en el Boletín de Visas.|Luego I-485 o consulado.',
 'I-130: $625 en línea, $675 en papel',
 'Algunas categorías esperan muchos años.'],
@@ -73,11 +73,11 @@ daca: g([
 'No esperes. Los atrasos pueden pasar tu fecha.'],
 ['USCIS: DACA', 'https://www.uscis.gov/i-821d'], ['Congress letter on delays', 'https://correa.house.gov/imo/media/doc/letter_to_dhs_and_uscsis_addressing_worsening_daca_processing_delays.pdf']),
 visas: g([
-'Full or partial travel restrictions apply to 39 countries.|Immigrant visa interviews were paused worldwide in Aug 2026. Temporary visas are a separate process.|Check before booking anything.',
+'Full or partial travel restrictions apply to 39 countries.|Immigrant visa interviews were paused in Aug 2026; only some posts have clearly resumed. Temporary visas are separate.|Check before booking anything.',
 'Check whether your country is restricted.|Fill out the DS-160 (temporary visa).|Pay and book the interview.|Bring proof of your purpose and ties home.|A visa does not guarantee entry.',
 'Depends on the visa type. See travel.state.gov.',
 'Interview waits differ a lot by city.'], [
-'Hay restricciones totales o parciales para 39 países.|Las entrevistas de visa de inmigrante se pausaron en el mundo en ago 2026. Las visas temporales van aparte.|Revisa antes de reservar.',
+'Hay restricciones totales o parciales para 39 países.|Las entrevistas de visa de inmigrante se pausaron en ago 2026; solo algunas sedes las reanudaron claramente. Las visas temporales van aparte.|Revisa antes de reservar.',
 'Verifica si tu país tiene restricciones.|Llena el DS-160 (visa temporal).|Paga y agenda la entrevista.|Lleva prueba del motivo y de tus vínculos.|La visa no garantiza la entrada.',
 'Depende del tipo de visa. Ver travel.state.gov.',
 'La espera cambia mucho según la ciudad.'],

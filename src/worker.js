@@ -1,7 +1,7 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 const FR = 'https://www.federalregister.gov/api/v1/documents.json';
 const AGENCIES = ['u-s-citizenship-and-immigration-services', 'executive-office-for-immigration-review'];
-const IMM = /\b(immigra|visas?\b|asylum|refugee|noncitizen|nonimmigrant|naturaliz|alien)/i;
+const IMM = /\b(immigra|visas?\b|asylum|refugee|noncitizen|nonimmigrant|naturaliz|alien|protected status|employment authorization|adjustment of status)/i;
 export const today = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(d);
 export function safeUrl(u, host) {
   try { const x = new URL(u); return x.protocol === 'https:' && !x.username && !x.password && (x.hostname === host || x.hostname.endsWith('.' + host)) ? x.href : null; } catch { return null; }
@@ -34,6 +34,8 @@ export const SOURCES = {
   uscis: { name: 'USCIS newsroom', host: 'uscis.gov', url: 'https://www.uscis.gov/news/rss-feed/59144', parse: parseRSS },
   frterm: { name: 'Federal Register (immigration search)', host: 'federalregister.gov', url: q([['conditions[term]', 'immigration']]), parse: t => parseFR(t, false) }
 };
+for (const [k, term] of [['asylum', 'asylum'], ['work permits', '"employment authorization"'], ['citizenship', 'naturalization'], ['TPS', '"temporary protected status"'], ['green cards', '"adjustment of status"'], ['visas', '"immigrant visa"']])
+  SOURCES['fr-' + k.replace(' ', '-')] = { name: 'Federal Register: ' + k, host: 'federalregister.gov', url: q([['conditions[term]', term]]), parse: t => parseFR(t, false) };
 export async function refresh(key, env, fetcher = fetch, now = Date.now()) {
   if (!env.FEED) return;
   const s = SOURCES[key], prev = (await env.FEED.get('s:' + key, 'json')) || { items: [] };
@@ -64,7 +66,7 @@ export async function snapshot(env, now = Date.now()) {
   for (const [key, s] of Object.entries(SOURCES)) {
     let d = null, broken = !env.FEED;
     try { d = await env.FEED?.get('s:' + key, 'json'); } catch { broken = true; }
-    d?.items.forEach(i => items.set(i.url, i));
+    d?.items.slice(0, 12).forEach(i => items.set(i.url, i));
     const age = d?.lastSuccessAt ? now - Date.parse(d.lastSuccessAt) : null;
     const status = broken ? 'unavailable' : !d ? 'waiting' : age === null ? 'unavailable' : d.error || age > 5400000 ? 'delayed' : 'ok';
     sources.push({ key, name: s.name, status, lastAttemptAt: d?.lastAttemptAt || null, lastSuccessAt: d?.lastSuccessAt || null, latest: d?.items[0]?.date || null, count: d?.items.length || 0, error: d?.error || null });
@@ -82,7 +84,7 @@ export default {
     return json({ error: 'Not found' }, 404);
   },
   async scheduled(c, env, ctx) {
-    const key = ['fr', 'uscis', 'frterm'][Math.floor(c.scheduledTime / 300000) % 6];
+    const keys = Object.keys(SOURCES), key = keys[Math.floor(c.scheduledTime / 300000) % keys.length];
     if (key) ctx.waitUntil(refresh(key, env));
   }
 };
