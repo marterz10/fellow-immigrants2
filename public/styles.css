@@ -4,3 +4,4 @@ main,footer{max-width:560px;margin:auto;padding:20px 16px}h1{font:700 26px/1.25 
 button{font:inherit;min-height:44px;border:1px solid #D5DAE1;border-radius:8px;background:#fff;color:#10233E;padding:8px 14px;cursor:pointer}:focus-visible{outline:3px solid #AD233D;outline-offset:2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{min-height:68px;font-weight:600;text-align:left}.grid .wide{grid-column:1/-1;background:#123664;color:#fff;text-align:center;min-height:48px}
 .plain{border:0;background:none;color:#144C91;padding-left:0}details{border-top:1px solid #D5DAE1}summary{cursor:pointer;padding:14px 0;font-weight:600}small{display:block;font-weight:400;color:#4a5870;font-size:14px}footer{font-size:14px;color:#4a5870;border-top:1px solid #D5DAE1}
+.sec>summary{font-size:18px;padding:16px 0}.sec li{margin-bottom:10px}.sec details{padding-left:8px}

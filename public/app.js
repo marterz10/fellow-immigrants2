@@ -1,19 +1,20 @@
 import { TOPICS, SEED, match } from './core.js';
+import { GUIDES } from './guides.js';
 const S = {
-  en: { pick: 'What is your case?', all: 'All news', more: 'More cases', back: '← Back', none: 'No news for this case right now.', read: 'Read the original (English)', noText: 'No summary provided. Open the original for details.', archive: 'Archive', checked: 'Last checked: ', some: 'Some sources are not loading, so news may be missing.', wait: 'Waiting for the first automatic check.', offline: 'Could not load new stories. Showing the archive.', status: 'Check your case status', scams: 'Avoid scams', bulletin: 'Visa Bulletin, January 2027', legal: 'Independent. Not the government. Not legal advice.' },
-  es: { pick: '¿Cuál es tu caso?', all: 'Todas las noticias', more: 'Más casos', back: '← Volver', none: 'No hay noticias sobre este caso por ahora.', read: 'Leer el original (en inglés)', noText: 'No hay resumen. Abre el original para ver los detalles.', archive: 'Archivo', checked: 'Última revisión: ', some: 'Algunas fuentes no cargan; pueden faltar noticias.', wait: 'Esperando la primera revisión automática.', offline: 'No se pudieron cargar noticias nuevas. Se muestra el archivo.', status: 'Consulta el estado de tu caso', scams: 'Evita estafas', bulletin: 'Boletín de Visas, enero de 2027', legal: 'Independiente. No es el Gobierno ni asesoría legal.' }
+  en: { warn: '⚠️ What changed and watch out', steps: 'Step by step', fees: 'Fees', time: 'Timing', links: 'Official links and sources', news: 'Latest news', asof: 'Checked Dec 28, 2026. Rules change fast: confirm before you file.', pick: 'What is your case?', all: 'All news', more: 'More cases', back: '← Back', none: 'No news for this case right now.', read: 'Read the original (English)', noText: 'No summary provided. Open the original for details.', archive: 'Archive', checked: 'Last checked: ', some: 'Some sources are not loading, so news may be missing.', wait: 'Waiting for the first automatic check.', offline: 'Could not load new stories. Showing the archive.', status: 'Check your case status', scams: 'Avoid scams', bulletin: 'Visa Bulletin, January 2027', legal: 'Independent. Not the government. Not legal advice.' },
+  es: { warn: '⚠️ Cambios y alertas', steps: 'Paso a paso', fees: 'Costos', time: 'Tiempos', links: 'Enlaces y fuentes', news: 'Últimas noticias', asof: 'Revisado el 28 dic 2026. Las reglas cambian: confirma antes de presentar.', pick: '¿Cuál es tu caso?', all: 'Todas las noticias', more: 'Más casos', back: '← Volver', none: 'No hay noticias sobre este caso por ahora.', read: 'Leer el original (en inglés)', noText: 'No hay resumen. Abre el original para ver los detalles.', archive: 'Archivo', checked: 'Última revisión: ', some: 'Algunas fuentes no cargan; pueden faltar noticias.', wait: 'Esperando la primera revisión automática.', offline: 'No se pudieron cargar noticias nuevas. Se muestra el archivo.', status: 'Consulta el estado de tu caso', scams: 'Evita estafas', bulletin: 'Boletín de Visas, enero de 2027', legal: 'Independiente. No es el Gobierno ni asesoría legal.' }
 };
 const KINDS = { 'USCIS announcement': 'Anuncio', Notice: 'Aviso', 'Proposed rule': 'Norma propuesta', 'Published rule': 'Norma publicada', Document: 'Documento' };
-const MAIN = ['asylum', 'work', 'citizenship', 'greencard', 'family', 'tps', 'daca', 'visas'];
+const MAIN = Object.keys(GUIDES);
 let lang = 'en'; try { lang = localStorage.getItem('fi-lang') === 'es' ? 'es' : 'en'; } catch {}
-let cat = null, more = false, data = null, failed = false, open = null;
+let cat = null, sec = 'warn', data = null, failed = false, open = null;
 const $ = id => document.getElementById(id), t = k => S[lang][k];
 const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(Boolean)); return e; };
 const btn = (textContent, onclick, className = '') => h('button', { type: 'button', textContent, onclick, className });
 const link = (textContent, href) => h('a', { textContent, href, target: '_blank', rel: 'noopener noreferrer' });
 const name = id => TOPICS.find(x => x[0] === id)[lang === 'en' ? 1 : 2];
 const day = d => new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'es-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
-const go = id => { history.pushState({ cat: id }, ''); cat = id; open = null; render(); scrollTo(0, 0); };
+const go = id => { history.pushState({ cat: id }, ''); cat = id; open = null; sec = 'warn'; render(); scrollTo(0, 0); };
 function stories() {
   const m = new Map((data?.items || []).map(i => [i.id, i]));
   SEED.forEach(s => m.set(s.id, { ...m.get(s.id), ...s, archive: !m.has(s.id) }));
@@ -28,18 +29,24 @@ function story(i) {
   d.ontoggle = () => { if (d.open) open = i.id; else if (open === i.id) open = null; };
   return d;
 }
+function guide() {
+  const g = GUIDES[cat], news = stories();
+  const part = (key, ...kids) => { const d = h('details', { name: 'sec', className: 'sec', open: sec === key }, h('summary', { textContent: t(key) }), ...kids); d.ontoggle = () => { if (d.open) sec = key; else if (sec === key) sec = null; }; return d; };
+  return [h('small', { textContent: t('asof') }),
+    ...['warn', 'steps', 'fees', 'time'].map((k, n) => part(k, h(k === 'steps' ? 'ol' : 'ul', {}, ...g[lang][n].split('|').map(x => h('li', { textContent: x }))))),
+    part('links', ...g.src.map(([label, url]) => h('p', {}, link(label, url)))),
+    part('news', ...(news.length ? news.slice(0, 10).map(story) : [h('p', { textContent: t('none') })]))];
+}
 function render() {
   document.documentElement.lang = lang;
   $('lang').textContent = lang === 'en' ? 'Español' : 'English';
   let view;
   if (!cat) view = [h('h1', { textContent: t('pick') }), h('div', { className: 'grid' },
-    ...(more ? TOPICS.map(x => x[0]) : MAIN).map(id => btn(name(id), () => go(id))),
-    !more && btn(t('more'), () => { more = true; render(); }, 'wide'), btn(t('all'), () => go('all'), 'wide'))];
+    ...MAIN.map(id => btn(name(id), () => go(id))),
+    btn(t('all'), () => go('all'), 'wide'))];
   else {
-    const list = stories();
     view = [btn(t('back'), () => history.back(), 'plain'), h('h1', { textContent: cat === 'all' ? t('all') : name(cat) }),
-      cat === 'bulletin' && h('p', {}, link(t('bulletin'), 'https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-january-2027.html')),
-      ...list.slice(0, 20).map(story), !list.length && h('p', { textContent: t('none') })];
+      ...(GUIDES[cat] ? guide() : stories().slice(0, 20).map(story))];
   }
   $('app').replaceChildren(...view.filter(Boolean));
   const src = data?.sources || [], checked = src.map(s => s.lastSuccessAt).filter(Boolean).sort().pop();
