@@ -8,7 +8,7 @@ export function safeUrl(u, host) {
 }
 const clean = s => String(s ?? '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 // Whole text or nothing: a cut excerpt could drop a condition or a "not".
-const excerpt = s => { const t = clean(s); return t.length <= 400 && /[.!?]$/.test(t) ? t : ''; };
+const excerpt = s => { const t = clean(s); return t.length <= 3000 && /[.!?]$/.test(t) ? t : ''; };
 const valid = i => i.title && i.url && /^\d{4}-\d\d-\d\d$/.test(i.date) && i.date <= today();
 
 export function parseFR(text, byAgency) {
@@ -23,8 +23,10 @@ export function parseFR(text, byAgency) {
 export function parseRSS(xml) {
   if (/<!DOCTYPE|<!ENTITY/i.test(xml) || !/<rss[\s>]/.test(xml) || XMLValidator.validate(xml) !== true) throw Error('Not valid RSS');
   const list = [new XMLParser({ parseTagValue: false }).parse(xml).rss?.channel?.item ?? []].flat();
-  return list.map(x => { const d = new Date(x.pubDate); const url = safeUrl(x.link, 'uscis.gov');
+  const out = list.map(x => { const us = String(x.pubDate).match(/(\d\d)\/(\d\d)\/(\d{4})/); const d = new Date(us ? `${us[3]}-${us[1]}-${us[2]}T12:00:00Z` : x.pubDate); const url = safeUrl(String(x.link).replace(/^http:/, 'https:'), 'uscis.gov');
     return { id: 'uscis:' + url, source: 'USCIS', kind: 'USCIS announcement', title: clean(x.title), excerpt: excerpt(x.description), date: isNaN(d) ? '' : today(d), url }; }).filter(valid);
+  if (list.length && !out.length) throw Error('Feed had no readable items');
+  return out;
 }
 const q = extra => FR + '?' + new URLSearchParams([['order', 'newest'], ['per_page', '15'], ...['title', 'abstract', 'type', 'publication_date', 'html_url', 'document_number', 'agencies'].map(f => ['fields[]', f]), ...extra]);
 export const SOURCES = {
@@ -39,18 +41,18 @@ export async function refresh(key, env, fetcher = fetch, now = Date.now()) {
   const next = { ...prev, lastAttemptAt: new Date(now).toISOString() };
   try {
     const headers = { 'User-Agent': 'FellowImmigrants/1.0 (independent news reader)' };
-    if (prev.etag) headers['If-None-Match'] = prev.etag;
-    if (prev.modified) headers['If-Modified-Since'] = prev.modified;
+    if (prev.v === 2 && prev.etag) headers['If-None-Match'] = prev.etag;
+    if (prev.v === 2 && prev.modified) headers['If-Modified-Since'] = prev.modified;
     const res = await fetcher(s.url, { headers, signal: AbortSignal.timeout(10000) });
     if (res.url && !safeUrl(res.url, s.host)) throw Error('Unexpected redirect');
-    if (!(res.status === 304 && prev.items.length)) {
+    if (!(res.status === 304 && prev.v === 2 && prev.items.length)) {
       if (!res.ok) { const wait = Number(res.headers.get('retry-after')) || (res.status === 429 ? 3600 : 1500); next.retryAt = now + wait * 1000; throw Error('HTTP ' + res.status); }
       const body = await res.text();
       if (body.length > 1500000) throw Error('Response too large');
       const items = s.parse(body);
       if (!items.length && prev.items.length) throw Error('Empty result; kept earlier items');
       next.items = [...new Map([...prev.items, ...items].map(i => [i.id, i])).values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 40);
-      next.etag = res.headers.get('etag'); next.modified = res.headers.get('last-modified');
+      next.v = 2; next.etag = res.headers.get('etag'); next.modified = res.headers.get('last-modified');
     }
     next.lastSuccessAt = next.lastAttemptAt; delete next.error; delete next.retryAt;
   } catch (e) { next.error = String(e.message).slice(0, 80); }
